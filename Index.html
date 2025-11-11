@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CostKeeper</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+    :root {
+      --primario: #52d9bb;
+      --secundario: #000000;
+      --coliz: #000;
+      --borde-coliz: #b7f54a;
+      --colder: #000;
+      --borde-colder: #ff428a;
+      --fondo: #000;
+      --detalle: #729ba1;
+      --menu-altura: 82px;
+      --texto: #d2d3d5;
+      --negrilla: #ab62b4;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: var(--menu-altura);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    .menu {
+      position: fixed;
+      top: 0; left: 0; 
+      width: 100%;
+      height: var(--menu-altura);
+      background: var(--secundario);
+      padding: 10px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      z-index: 1000;
+      animation: slideDown 0.5s ease-out forwards;
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .menu-container { 
+      display: flex; 
+      justify-content: center; 
+      gap:12px; 
+      align-items:center; 
+    }
+    .menu-logo {
+      height: 55px;
+      max-width: 100%;
+    }
+    .menu-item {
+      padding:10px 10px;
+      background: var(--primario);
+      color:white;
+      cursor:pointer;
+      border-radius:5px;
+      opacity:0;
+      animation: fadeInItem 0.5s ease-out forwards;
+      transition: background 0.3s;
+    }
+    .menu-item:nth-of-type(1) { animation-delay: 0.4s; }
+    .menu-item:nth-of-type(2) { animation-delay: 0.6s; }
+    .menu-item:nth-of-type(3) { animation-delay: 0.8s; }
+    .menu-item:nth-of-type(4) { animation-delay: 1.0s; }
+    .menu-item:nth-of-type(5) { animation-delay: 1.2s; }
+    @keyframes fadeInItem {
+      from {opacity:0; transform:translateY(-10px);} to {opacity:1; transform:translateY(0);}
+    }
+    .menu-item:hover { background: var(--detalle) !important; }
+    .dropdown { display:none; position:absolute; top:100%; left:0; background:var(--secundario); padding:10px 0; border-radius:0 0 5px 5px; box-shadow:0 2px 6px rgba(0,0,0,0.2); }
+    .menu-item:hover .dropdown { display:block; }
+    
+    .dropdown a { display:block; padding:8px 16px; color:var(--primario); text-decoration:none; transition:background 0.2s; }
+    .dropdown a:hover { background:var(--detalle); color:white; }
+    #area-secciones {
+      padding-top: var(--menu-altura);
+    }
+    section.seccion {
+      scroll-margin-top: var(--menu-altura);
+      display:none;
+    }
+    #inicio, #conceptos, #calculadora, #juegos {
+      scroll-margin-top: var(--menu-altura);
+    }
+    .seccion { 
+      display: none; 
+    }
+
+  #inicio {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      height: calc(100vh - var(--menu-altura));
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      background:none;
+    }
+    #inicio .overlay,
+    #inicio h1, #inicio h3, #inicio p, #inicio button {
+      position: relative;
+      z-index:2;
+    }
+
+    #inicio h1 { 
+      font-size:4.0em; 
+      color: var(--primario); 
+      margin-bottom:4px; 
+    }
+
+    #inicio h3 {
+      font-size: 1.3em;
+      margin-block: 14px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    #inicio button {
+      padding:12px 24px;
+      margin-top: 30px;
+      font-size:1.6em;
+      background:var(--detalle);
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      transition: background 0.3s;
+    }
+    #inicio button:hover { 
+      background: var(--primario); 
+      transform: scale(1.7) rotate(360deg);
+      transition: transform 0.9s;
+    }
+
+    .seccion-columnas { 
+      display:flex; gap:20px; margin-bottom:40px; 
+    }
+    .coliz {
+      flex: 2;
+      padding: 20px;
+      background: var(--coliz);
+      border: 6px solid var(--borde-coliz);
+      border-radius: 8px;
+      color: var(--texto);
+      line-height: 1.6;
+    }
+    p { 
+      margin-top: 8px; 
+    }
+
+    .coliz img {
+      width: 50%; 
+      height: auto;
+      margin: 15px auto;
+      display: block;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    img.col {
+      max-width: 300px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .overlay img.enlarged {
+      max-width: 90%;
+      max-height: 90%;
+      box-shadow: 0 0 20px rgba(255,255,255,0.5);
+      transition: transform 0.3s ease;
+    }
+    .colder {
+      flex: 1;
+      padding: 20px;
+      background: var(--colder);
+      border: 6px solid var(--borde-colder);
+      border-radius: 8px;
+      max-width: 50%;
+    }
+    .titulo-seccion {
+      background: var(--colder);
+      padding: 10px;
+      border-radius: 8px 8px 0 0;
+      color: var(--borde-colder);
+    }
+    .contenido { 
+      padding: 38px; 
+    }
+    .calculadora input, .calculadora button {
+      width: 100%; 
+      margin: 5px 0; 
+      padding: 8px;
+    }
+    .resultado { 
+      margin-top: 10px; 
+      font-weight: bold; 
+      color: var(--detalle);
+    }
+    footer {
+      text-align: center;
+      margin: 40px 0;
+      color: #444;
+    }
+  .menu .menu-item:hover {
+        background-color: var(--detalle); !important;
+      }
+  .vertical-video {
+  width: 100%;
+  max-width: 360px;     
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  align: center;    
+  }
+  .horizontal-video {
+  width: 100%;
+  max-width: 660px;     
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  align: center;    
+  }
+  .linea {
+  border: none;
+  height: 4px;
+  background-color: var(--primario);
+  margin: 10px 10px;
+  }
+  strong {
+  color: var(--negrilla); 
+  font-size: 1.2em;
+  }
+  html {
+  scroll-padding-top: var(--menu-altura);
+  }
+  section.seccion {
+  scroll-margin-top: var(--menu-altura);
+  }
+  .enlarged {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  }
+  ul li {
+  margin-left: 40px;
+  }
+.balance {
+  font-size: 20px;
+  margin: 8px 0;
+  color: var(--primario);
+}
+
+#question {
+  font-size: 25px;
+  margin-bottom: 20px;
+  color: var(--borde-coliz);
+}
+
+.button {
+  background-color: var(--borde-colder); 
+  color: #000;
+  padding: 20px 25px;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  margin: 10px;
+  transition: background-color 0.3s, transform 0.2s; 
+  display: inline-block;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+}
+
+.button:hover {
+  background-color: var(--detalle);
+  transform: scale(1.1);
+}
+
+.button:active {
+  background-color: var(--negrilla);
+  transform: scale(0.95);
+}
+
+.button.active {  
+  background-color: var(--negrilla) !important;
+}
+
+
+.tabla-creditos {
+  width: 100%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-size: 20px;
+  color: var(--coliz);
+}
+
+.tabla-creditos caption {
+  font-size: 1.5em;
+  margin: 10px 0;
+}
+
+.tabla-creditos th, .tabla-creditos td {
+  padding: 12px;
+  text-align: left;
+  border: 1px solid #ddd;
+}
+
+.tabla-creditos th {
+  background-color: var(--borde-colder);
+  color: white;
+  font-size: 25px;
+  align-items: center;
+}
+
+.tabla-creditos tr:nth-child(even) {
+  background-color: rgba(183, 245, 74, 0.7);
+}
+
+.tabla-creditos tr:nth-child(odd) {
+  background-color: rgba(82, 217, 187, 0.7);
+}
+
+.tabla-creditos tr:hover {
+  background-color: rgba(171, 98, 180, 0.7);
+}
+
+.tabla-creditos img {
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+}
+
+.tabla-creditos img:hover {
+  transform: scale(1.1);
+}
+</style>
+</head>
+<body>
+  <div class="menu">
+    <div class="menu-container">
+      <img src="ogo.png" alt="Contáctanos" class="menu-logo">
+      <div class="menu-item" onclick="showSection('inicio')">
+        Inicio
+      </div>
+      <div class="menu-item" onclick="showSection('conceptos')">
+        Conceptos
+        <div class="dropdown">
+          <a href="#conceptos1" onclick="showSection('conceptos')">Activos y Pasivos</a> 
+          <a href="#conceptos2" onclick="showSection('conceptos')">Capital y Balance</a>
+          <a href="#conceptos3" onclick="showSection('conceptos')">Ingreso y Egreso</a> 
+          <a href="#conceptos4" onclick="showSection('conceptos')">Flujo y Rentabilidad</a> 
+          <a href="#conceptos5" onclick="showSection('conceptos')">Interés y Tasa</a> 
+          <a href="#conceptos6" onclick="showSection('conceptos')">Inversión y Liquidez</a> 
+          <a href="#conceptos7" onclick="showSection('conceptos')">Apalancamiento y Estado de Resultados</a>
+        </div>
+      </div>
+      <div class="menu-item" onclick="showSection('calculadora')">
+        Calculadora
+      </div>
+      <div class="menu-item" onclick="showSection('juegos')">
+        Juegos
+        <div class="dropdown">
+          <a href="#juegos1" onclick="showSection('juegos')">Anagramas de nivel básico</a> 
+          <a href="#juegos2" onclick="showSection('juegos')">Anagramas de nivel medio</a> 
+          <a href="#juegos3" onclick="showSection('juegos')">Anagramas de nivel avanzado</a> 
+          <a href="#juegos4" onclick="showSection('juegos')">Emparejar</a> 
+          <a href="#juegos5" onclick="showSection('juegos')">Completar la frase</a> 
+          <a href="#juegos6" onclick="showSection('juegos')">Examen</a> 
+          <a href="#juegos7" onclick="showSection('juegos')">Toma decisiones</a>
+          <a href="#juegos8" onclick="showSection('juegos')">Sepientes y Escaleras</a>
+        </div>
+      </div>
+      <div class="menu-item" onclick="showSection('creditos')">
+        Creditos
+      </div>
+    </div>
+  </div>
+  <div id="area-secciones">
+    <section id="inicio" class="seccion">
+      <div class="overlay"></div>
+      <h1>Bienvenido a CostKeeper</h1>
+      <h3>Descubre conceptos, calcula balances económicos y diviértete aprendiendo.</h3><button onclick="showSection('conceptos')">Comenzar</button>
+    </section>
+    <div id="conceptos" class="seccion seccion-columnas">
+      <div class="coliz">
+        <div class="titulo-seccion">
+          <h1>Conceptos Financieros</h1>
+        </div>
+        <div class="contenido">
+          <hr class="linea">
+          <article id="conceptos1">
+            <h2>Activos y Pasivos</h2>
+            <hr class="linea">
+            <img src="inegre.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+            <p><strong>Activos:</strong> Los activos representan todos los bienes, derechos o recursos que posee una empresa o persona y que tienen un valor económico. Estos pueden ser tangibles (como edificios, maquinaria, vehículos) o intangibles (como patentes, marcas o software). En términos contables, los activos son fundamentales porque permiten generar ingresos futuros o ser convertidos en dinero. Se clasifican comúnmente en activos corrientes (de fácil conversión a efectivo, como el dinero en caja o las cuentas por cobrar) y no corrientes (que duran más de un año, como bienes inmuebles o inversiones a largo plazo).</p>
+            <p><strong>Pasivos:</strong> Es el conjunto de obligaciones o deudas que tiene una empresa o individuo frente a terceros. Es decir, representa lo que se debe pagar en el futuro, ya sea a proveedores, bancos o acreedores. Los pasivos pueden ser de corto plazo (como préstamos a pagar en menos de un año o cuentas por pagar) o de largo plazo (como hipotecas o bonos por pagar). El buen manejo de los pasivos es esencial para la estabilidad financiera, ya que un exceso de deuda puede afectar la capacidad de operar y crecer.</p>
+            <img src="presta.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+            </article>
+          <article id="conceptos2">
+            <hr class="linea">
+            <h2>Capital y Balance General</h2>
+            <hr class="linea">
+            <p><strong>Capital:</strong> El capital es la diferencia entre el total de activos y el total de pasivos. Refleja el valor que realmente pertenece al propietario o accionistas de una empresa. En las finanzas personales, sería el valor neto de una persona (activos menos deudas). En una empresa, el capital también puede incluir inversiones iniciales, utilidades retenidas y aportes de los socios. Un capital positivo es señal de salud financiera, mientras que un capital negativo indica que se deben más recursos de los que se poseen.</p>
+            <p><strong>Balance General:</strong> También llamado estado de situación financiera, presenta un resumen de los activos, pasivos y patrimonio de una empresa en un momento determinado. Se organiza en forma de ecuación: Activo = Pasivo + Patrimonio Este documento permite entender cómo está conformada la estructura financiera y si la empresa es solvente.</p>
+            <img src="grafi.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+          </article>
+          <hr class="linea">
+          <article id="conceptos3">
+            <h2>Ingreso y Egreso</h2>
+            <hr class="linea">
+            <p><strong>Ingreso:</strong> Son todas las entradas de dinero que recibe una persona o empresa por la venta de bienes, prestación de servicios, intereses ganados, rentas, entre otros. En las empresas, los ingresos se registran en el estado de resultados como la primera línea, y a partir de allí se descuentan los costos y gastos para calcular la utilidad. Mantener un nivel constante y creciente de ingresos es uno de los principales objetivos de cualquier organización.</p>
+            <img src="cart.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+            <p><strong>Egreso:</strong> Los egresos son las salidas de dinero destinadas al funcionamiento y operación. Se dividen generalmente en costos, que están directamente relacionados con la producción de bienes o servicios (como materias primas o mano de obra directa), y gastos, que son necesarios para mantener la operación (como publicidad, sueldos administrativos o alquileres). Un control eficiente del gasto es crucial para lograr rentabilidad y sostenibilidad.</p>
+          </article>
+          <hr class="linea">
+          <article id="conceptos4">
+            <h2>Flujo de caja y Rentabilidad</h2>
+            <hr class="linea">
+            <p><strong>Flujo de caja:</strong> El flujo de caja es el registro de entradas y salidas de dinero en efectivo en un periodo determinado. A diferencia de la utilidad contable, el flujo de caja se enfoca en el dinero real que se mueve, lo que permite evaluar si hay suficiente liquidez para cumplir con las obligaciones diarias. Es una herramienta clave para evitar crisis de efectivo, planificar inversiones y tomar decisiones financieras informadas.</p>
+            <p><strong>Rentabilidad:</strong> Es la capacidad de una empresa o inversión de generar ganancias con relación al capital invertido. Se mide comúnmente con indicadores como el retorno sobre la inversión (ROI) o el margen de utilidad. Una alta rentabilidad indica que los recursos están siendo utilizados de manera eficiente. Sin embargo, también se debe considerar el riesgo asumido, ya que a mayor rentabilidad potencial, generalmente, mayor es el riesgo.</p>
+            <img src="contar.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+          </article>
+          <hr class="linea">
+          <article id="conceptos5">
+            <h2>Interés y Tasa de interés</h2>
+            <hr class="linea">
+            <p><strong>Interés:</strong> Es el costo que se paga por el uso de dinero ajeno (cuando se recibe un préstamo) o la ganancia que se obtiene al invertir dinero.</p>
+            <p><strong>Tasa de interés:</strong> Es el porcentaje que determina cuánto se paga o se gana en función del capital y el tiempo. Puede ser fija (no varía en el tiempo) o variable (cambia según el mercado).</p>
+            <ul>
+              <li>Las tasas de interés son esenciales para evaluar créditos, hipotecas, inversiones y decisiones financieras personales.</li>
+            </ul>
+            <img src="sosten.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>          
+            </article>
+          <hr class="linea">
+          <article id="conceptos6">
+            <h2>Inversión y Liquidez</h2>
+            <hr class="linea">
+            <p><strong>Inversión:</strong> Consiste en destinar dinero o recursos a un proyecto, activo o negocio con la intención de obtener una ganancia futura. Las inversiones pueden ser de corto o largo plazo, y pueden involucrar riesgos según el tipo (acciones, bienes raíces, bonos, emprendimientos, etc.). Una buena inversión debe balancear rentabilidad, riesgo y liquidez. Evaluar el plazo de retorno y el contexto económico también es crucial.</p>
+            <img src="quiebra.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+            <p><strong>Liquidez:</strong> Es la capacidad que tiene un activo para convertirse rápidamente en dinero en efectivo sin perder valor. También se refiere a la habilidad de una persona o empresa para cumplir con sus obligaciones financieras a corto plazo. Tener alta liquidez es señal de solidez operativa, mientras que una baja liquidez puede generar dificultades para pagar deudas o enfrentar emergencias económicas.</p>
+          </article>
+          <hr class="linea">
+          <article id="conceptos7">
+            <h2>Apalancamiento Financiero y Estado de Resultados</h2>
+            <hr class="linea">
+            <img src="palanca.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+            <p><strong>Apalancamiento Financiero:</strong> Es una estrategia que consiste en utilizar deuda para financiar inversiones o crecimiento, con la esperanza de que los ingresos generados sean mayores que los costos del préstamo. El apalancamiento puede aumentar la rentabilidad, pero también incrementa el riesgo financiero. Si no se gestiona bien, puede llevar a una situación de sobreendeudamiento.</p>
+            <p><strong>Estado de Resultados:</strong> Es un informe financiero que muestra los ingresos, costos y gastos de una empresa durante un periodo específico. El resultado final indica si hubo utilidad o pérdida. Permite analizar la eficiencia operativa y la rentabilidad. Es clave para tomar decisiones gerenciales y evaluar el desempeño financiero.</p>
+          </article>
+        </div>
+      </div>
+      <div class="colder" >
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Introducción</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio0.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>¿Cómo iniciar una vida financiera?</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="vertical-video" controls="" src="vidio1.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Ingresos y Egresos</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio2.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+            <img src="infogra.jpg" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Flujo de efectivo y Rentabilidad</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio4.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Interés y Tasa de interés</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio5.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Apalancamiento</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio6.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+            <img src="mapamen.jpg" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+            <img src="infogra2.jpg" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+        <hr class="linea">
+        <hr class="linea">
+            <h2>Inversión y Liquidez</h2>
+        <hr class="linea">
+        <hr class="linea">
+        <video class="horizontal-video" controls="" src="vidio7.mp4"></video>
+        <hr class="linea">
+        <hr class="linea">
+        <hr class="linea">
+      </div>
+    </div>
+  </div>
+  <div id="calculadora" class="seccion seccion-columnas">
+    <div class="coliz">
+      <p>Para ahorrar dinero, es fundamental llevar un registro de gastos, elaborar un presupuesto, establecer metas financieras y buscar maneras de reducir gastos innecesarios. También es útil automatizar los ahorros y buscar herramientas financieras que se adapten a tus necesidades.</p>
+      <hr class="linea">
+      <ol>
+        <h3>Aquí tienes algunos consejos más detallados:</h3>
+        <hr class="linea">
+        <li style="background-color: #0D3B31;"><strong>Conoce tus gastos:</strong> <ul><li> Lleva un registro: Anota todos tus gastos, incluso los pequeños, para identificar dónde se va tu dinero. </li><li> Clasifica tus gastos: Agrupa tus gastos en categorías (comida, transporte, entretenimiento, etc.) para entender mejor tus patrones de consumo. </li><li> Analiza tus estados de cuenta: Revisa tus estados de cuenta bancarios y de tarjetas de crédito para asegurarte de no haber pasado por alto ningún gasto.</li></ul></li>
+        <li style="background-color: #2F4346;"><strong>Elabora un presupuesto:</strong> <ul><li> Define tus ingresos: Calcula cuánto dinero ganas al mes. </li><li> Asigna tus gastos: Distribuye tu presupuesto entre diferentes categorías (vivienda, alimentación, transporte, etc.). </li><li> Ajusta tu presupuesto: Modifica tus gastos si es necesario para asegurar que no gastas más de lo que ganas.</li></ul></li>
+        <li style="background-color: #0D3B31;"><strong>Establece metas de ahorro:</strong><ul><li> Metas a corto plazo: Define objetivos que puedas alcanzar en un plazo de tiempo relativamente corto (por ejemplo, ahorrar para unas vacaciones o un electrodoméstico). </li><li> Metas a largo plazo: Establece metas más ambiciosas que te permitan ahorrar para el futuro (por ejemplo, la compra de una casa o la jubilación). </li><li> Prioriza tus objetivos: Decide qué metas son más importantes para ti y enfoca tus esfuerzos en ellas.</li></ul><img src="cerda.png" class="thumbnail" alt="Miniatura"></li>
+        <li style="background-color: #2F4346;"><strong>Reduce gastos innecesarios:</strong> <ul><li> Compara precios: Busca ofertas y descuentos en supermercados, tiendas y servicios. </li><li> Reduce el consumo de energía: Apaga las luces, desenchufa aparatos electrónicos y utiliza electrodomésticos eficientes. </li><li> Ahorra agua: Cierra el grifo mientras te cepillas los dientes o te afeitas, y toma duchas más cortas. </li><li> Reduce el consumo de alimentos: Planifica tus comidas, lleva tus propias bolsas al supermercado y aprovecha las sobras. </li><li> Considera el transporte público o la bicicleta: Si es posible, utiliza medios de transporte más económicos y ecológicos. </li><li> Busca alternativas de entretenimiento: Opta por actividades gratuitas o de bajo costo.</li></ul></li>
+        <li style="background-color: #0D3B31;"><strong>Automatiza tus ahorros:</strong> <ul><li> Programa transferencias automáticas: Configura transferencias periódicas de tu cuenta corriente a tu cuenta de ahorros. </li><li> Utiliza aplicaciones de ahorro: Explora herramientas que te ayuden a ahorrar automáticamente en cada compra. </li><li> Establece un porcentaje de ahorro fijo: Destina un porcentaje de tus ingresos a tus ahorros cada mes.</li></ul></li>
+        <li style="background-color: #2F4346;"><strong>Busca herramientas financieras:</strong> <ul><li> Cuentas de ahorro: Abre una cuenta de ahorro con una buena tasa de interés para que tu dinero crezca. </li><li> Depósitos a plazo fijo: Invierte tu dinero por un período determinado a una tasa de interés fija. </li><li> Fondos de inversión: Si tienes más experiencia, puedes invertir en fondos que te ofrezcan mayores rendimientos.</li></ul></li>
+        <li style="background-color: #0D3B31;"><strong>Genera ingresos extras:</strong> <ul><li> Busca un segundo empleo: Si tienes tiempo libre, considera buscar un trabajo a tiempo parcial para aumentar tus ingresos. </li><li> Vende objetos que ya no uses: Deshazte de cosas que no necesitas y obtén un ingreso extra. </li><li> Ofrece tus habilidades: Si tienes conocimientos en alguna área, puedes ofrecer servicios de consultoría o clases particulares.</li></ul></li>
+        <li style="background-color: #2F4346;"><strong>Evalúa y ajusta:</strong> <ul><li> Revisa tu progreso: Cada cierto tiempo, evalúa si estás cumpliendo tus metas y si necesitas hacer ajustes en tu presupuesto o estrategia de ahorro.</li></ul><img src="vacia.png" class="thumbnail" alt="Miniatura"></li>
+      </ol>
+    </div>
+    <div class="colder">
+    <div class="titulo-seccion">
+      <h2>Calculadora de Balance</h2>
+    </div>
+    <div class="contenido calculadora">
+            <img src="incal.png" class="thumbnail" alt="Miniatura">
+              <div class="overlay" id="overlay">
+                <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+              </div>
+      <label>Ingreso total:</label><input type="number" id="ingreso" value="0"> <label>Egresos:</label><input type="number" id="egresos" value="0"> <label>Ahorro objetivo:</label><input type="number" id="objetivoAhorro" value="0"> <button onclick="calcularBalance()">Calcular</button>
+      <div class="resultado" id="resultado"></div>
+    </div>
+  </div>
+  </div>
+<div id="juegos" class="seccion seccion-columnas">
+  <div class="coliz">
+    <div class="titulo-seccion">
+      <h2>Juegos Evaluativos</h2>
+    </div>
+    <div class="contenido">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos1">
+        <h1>Anagrama de nivel básico</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/9190675e704147bf8f53df73f70371ee?themeId=41&amp;templateId=38&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos2">
+        <h1>Anagramas de nivel medio</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/e61b715954a54d69b858325f7ab9d742?themeId=41&amp;templateId=38&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos3">
+        <h1>Anagramas de nivel avanzado</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/9f698a77940145f2b5fd67a3be76e199?themeId=41&amp;templateId=38&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos4">
+        <h1>Emparejar</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/34786353c3e3430fb32ec3ead7358069?themeId=2&amp;templateId=25&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos5">
+        <h1>Completar la frase</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/5c7660cda6444b0aa8700fd86d1d58a1?themeId=41&amp;templateId=36&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos6">
+        <h1>Examen</h1>
+        <iframe style="max-width:100%" src="https://wordwall.net/es/embed/522583a162144a4aba5c0e0a382946d0?themeId=41&amp;templateId=5&amp;fontStackId=0" width="800" height="480" frameborder="0" allowfullscreen></iframe>
+      </article>
+      <hr class="linea">
+      <hr class="linea">
+      <hr class="linea">
+      <article id="juegos7">
+        <h1>Toma decisiones</h1>
+    <p>Tu dinero inicial: <strong>$200.000</strong></p>
+    <div class="balance">Balance actual (en miles de pesos): $<span id="balance">200000</span></div>
+    
+    <div id="questionContainer">
+      <p id="question"></p>
+      <button class="button" id="option1"></button>
+      <button class="button" id="option2"></button>
+    </div>
+    <div class="result" id="result"></div>
+      </article>
+      <article id="juegos8">
+        <h1>Escaleras y serpientes</h1>
+        <p>Por cuestiones visuales y de prioridad para el usuario decidimos poner nuestro juego multijugador en otro lugar, <a href="Escaleras.html">da clcik aquí y disfruta de Esclaeras y serpientes</a>.</p> 
+      </article>
+    </div>
+  </div>
+  <div class="colder">
+    <div class="titulo-seccion">
+      <h2 style="color: var(--borde-coliz);">Instrucciones</h2>
+    </div>
+    <div class="contenido juegos">
+      <hr class="linea">
+      <hr class="linea">
+      <img src="inana1.png" alt="Miniatura" class="thumbnail" id="miImagen1">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="inana2.png" alt="Miniatura" class="thumbnail" id="miImagen2">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="inana3.png" alt="Miniatura" class="thumbnail" id="miImagen3">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="inmem.png" alt="Miniatura" class="thumbnail" id="miImagen4">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="incom.png" alt="Miniatura" class="thumbnail" id="miImagen5">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="inexa.png" alt="Miniatura" class="thumbnail" id="miImagen6">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+      <hr class="linea">
+      <hr class="linea">
+      <img src="indec.png" alt="Miniatura" class="thumbnail" id="miImagen6">
+      <div class="overlay" id="overlay">
+        <img src="" alt="Imagen ampliada" class="enlarged" id="imagenGrande">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="creditos" class="seccion seccion-columnas">
+  <div class="coliz">
+    <div class="contenido">
+  <table class="tabla-creditos">
+  <caption><strong>Créditos</strong></caption>
+  <thead>
+    <tr>
+      <th>Aplicación</th>
+      <th>Logo</th>
+      <th>Uso</th>
+    </tr>
+  </thead>
+  <tbody><TR>
+<TD>Sublime Text</TD>
+<TD><img src="subime.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Con esta aplicación creamos, editamos y manejamos los codigos que le dan vida a nuestra página web.</TD>
+</TR>
+<TR>
+<TD>Google</TD>
+<TD><img src="gugul.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Esta aplicación fue la que nos sirvió como base para buscar la información necesaria para completar los conceptos que se visualizan en nuestra página web.</TD>
+</TR>
+<TR>
+<TD>Canva</TD>
+<TD><img src="cava.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Implementamos esta aplicación para el diseño de las diapositivas con las cuales es presentado el proyecto al público y tambien la fabricación de organizadores gráficos y videos de la página web.</TD>
+</TR>
+<TR>
+<TD>Renderforest</TD>
+<TD><img src="bosque.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Esta es una página web por la cual se diseñó gran parte de los videos explicativos sobre el tema.</TD>
+</TR>
+<TR>
+<TD>PngWing</TD>
+<TD><img src="pen.png" alt="PngWing" WIDTH=700 HEIGHT=500></TD>
+<TD>Esta es una página web de la cual descargamos imágenes relacionadas con nuestro tema para guiarnos de estas y así poder diseñar las nuestras propias.</TD>
+</TR>
+<TR>
+<TD>Inkscape</TD>
+<TD><img src="escape.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Con esta aplicación creamos desde cero nuestras propias imágenes con la guia de las anteriormente descargadas por PngWing.</TD>
+</TR>
+<TR>
+<TD>WordWall</TD>
+<TD><img src="wal.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Esta es la página web donde creamos y personalizamos varios juegos interactivos para así hacer nuestra página web más divertida y didáctica.</TD>
+</TR>
+<TR>
+<TD>SciELO</TD>
+<TD><img src="elo.png" WIDTH=500 HEIGHT=300></TD>
+<TD>En esta página web utilizamos diversas investigaciones académicas y estudios especializados como referencia De esta página web usamos diversas investigaciones anteriormente publicados como referencia para la comprensión y el desarrollo del Marco Teorico para la elaboración de nuestro proyecto</TD>
+</TR>
+<TR>
+<TD>ChatGPT</TD>
+<TD><img src="gepeto.png" WIDTH=500 HEIGHT=300></TD>
+<TD>Con esta aplicación obtuvimos conceptos más resumidos de diversos temas que servirán para mejorar la comprensión de la información principal.</td>
+    </tr>
+  </tbody>
+</table>
+    </div>
+  </div>
+</div>
+<footer>
+  <p>© 2025 CostKeeper.</p>
+</footer>
+
+<script>
+  function showSection(id) {
+    ['inicio', 'conceptos', 'calculadora', 'juegos', 'creditos'].forEach(sec => {
+      document.getElementById(sec).style.display = (sec === id) ? 'flex' : 'none';
+    });
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  }
+  showSection('inicio');
+
+  const thumbnails = document.querySelectorAll('.thumbnail');
+  const overlay = document.getElementById('overlay');
+  const imagenGrande = document.getElementById('imagenGrande');
+
+  thumbnails.forEach(thumb => {
+    thumb.addEventListener('click', function () {
+      imagenGrande.src = this.src;
+      overlay.style.display = 'flex';
+    });
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) {
+      overlay.style.display = 'none';
+    }
+  });
+
+
+  function calcularBalance() {
+    const ing = parseFloat(document.getElementById('ingreso').value) || 0;
+    const eg = parseFloat(document.getElementById('egresos').value) || 0;
+    const obj = parseFloat(document.getElementById('objetivoAhorro').value) || 0;
+    let bal = ing - eg;
+    let msg = `Balance: ${bal.toFixed(2)}`;
+    if (obj > 0) msg += bal >= obj ?
+      ` ✅ Puedes ahorrar ${obj.toFixed(2)}, sobra ${(bal - obj).toFixed(2)}.` :
+      ` ⚠️ Te faltan ${(obj - bal).toFixed(2)}.`;
+    document.getElementById('resultado').innerText = msg;
+  }
+
+
+
+
+      let balance = 200.000; 
+    const questions = [
+      {
+        question: "Ves una oferta en línea: ¡Compra dos pares de zapatos por $50.000 cada uno!",
+        option1: "Comprar los zapatos",
+        option2: "No comprar los zapatos",
+        correctOption: "option2",
+        moneyChange: -100.000,
+        goodReason: "ahorras dinero y evitas un gasto innecesario.",
+        badReason: "pierdes $100.000 en algo que no necesitas."
+      },
+      {
+        question: "Tienes $80.000 extra este mes. ¿Qué haces?",
+        option1: "Gastar todo en entretenimiento",
+        option2: "Guardarlo para más tarde",
+        correctOption: "option2",
+        moneyChange: 80.000,
+        goodReason: "ahorras el dinero aumentando tu seguridad financiera.",
+        badReason: "gastas todo y no queda para una emergencia en el futuro."
+      },
+      {
+        question: "Estás en un restaurante con amigos y te ofrecen una bebida cara.",
+        option1: "Aceptar la bebida y pagar",
+        option2: "Tomar agua gratis",
+        correctOption: "option2",
+        moneyChange: -20.000,
+        goodReason: "ahorras dinero y sigues disfrutando la comida.",
+        badReason: "pagas de más por algo innecesario."
+      },
+      {
+        question: "Te invitan a ver una película en cines, pero puedes ver la misma en casa.",
+        option1: "Ir al cine a ver la película",
+        option2: "Ver la película en casa",
+        correctOption: "option2",
+        moneyChange: -60.000,
+        goodReason: "disfrutas en casa y ahorras dinero.",
+        badReason: "gastas $60.000 en algo que puedes ver gratis."
+      },
+      {
+        question: "Ves una camapaña dudosa de recaudación de dinero y te piden un aporte.",
+        option1: "Donar dinero sin saber su uso",
+        option2: "No donar el dinero",
+        correctOption: "option2",
+        moneyChange: -10.000,
+        goodReason: "no pierdes el dinero en algo desconfiable.",
+        badReason: "perdiste 10.000 por confiar ciegamente."
+      },
+      {
+        question: "Para conquistar a la persona que te gusta le piensas regalar una caja de chocolates.",
+        option1: "Le compro los chocolates",
+        option2: "No compro nada",
+        correctOption: "option2",
+        moneyChange: -30.000,
+        goodReason: "no gastas dinero, aunque no consigues pareja.",
+        badReason: "regalas los chocolates, pero quedas sin dinero y con el corazón roto."
+      },
+      {
+        question: "Te ofrecen un curso caro de 'cómo ganar dinero rápido' por $200.000.",
+        option1: "Pagar por el curso",
+        option2: "Investigar otras formas",
+        correctOption: "option2",
+        moneyChange: 0,
+        goodReason: "no malgastas en cursos de dudosa calidad.",
+        badReason: "pierdes $200.000 en algo poco confiable."
+      }
+    ];
+
+    let currentQuestion = 0;
+
+    function updateBalance() {
+      document.getElementById('balance').textContent = balance.toLocaleString();
+    }
+
+    function showQuestion() {
+      const question = questions[currentQuestion];
+      document.getElementById('question').textContent = question.question;
+      document.getElementById('option1').textContent = question.option1;
+      document.getElementById('option2').textContent = question.option2;
+      document.getElementById('result').textContent = "";
+    }
+function chooseOption(option) {
+  const question = questions[currentQuestion];
+  let message = "";
+
+  const btn1 = document.getElementById('option1');
+  const btn2 = document.getElementById('option2');
+  
+  btn1.classList.remove('active');
+  btn2.classList.remove('active');
+
+  if (option === 'option1') {
+    btn1.classList.add('active');
+  } else if (option === 'option2') {
+    btn2.classList.add('active');
+  }
+
+  if (option === question.correctOption) {
+    balance += Math.abs(question.moneyChange);
+    message = "✅ Buena decisión, " + question.goodReason;
+  } else {
+    balance += question.moneyChange;
+    message = "❌ Mala decisión, " + question.badReason;
+  }
+
+  document.getElementById('result').textContent = message;
+  updateBalance();
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      showQuestion();
+      document.getElementById('result').textContent = "";
+      btn1.classList.remove('active');
+      btn2.classList.remove('active');
+    } else {
+      endGame();
+    }
+  }, 4000);
+}
+
+    function endGame() {
+      let message = "";
+      if (balance > 200.000) {
+        message = "🎉 ¡FELICIDADES! Has manejado bien tu dinero. Balance final: $" + balance.toLocaleString();
+      } else if (balance === 200.000) {
+        message = "😐 Terminaste igual que empezaste... Balance final: $" + balance.toLocaleString();
+      } else {
+        message = "⚠️ ¡MUY MAL! Has malgastado dinero. Balance final: $" + balance.toLocaleString();
+      }
+      document.getElementById('result').textContent = message;
+      document.getElementById('questionContainer').style.display = 'none';
+    }
+
+    document.getElementById('option1').onclick = function() { chooseOption('option1'); };
+    document.getElementById('option2').onclick = function() { chooseOption('option2'); };
+
+    updateBalance();
+    showQuestion();
+
+</script>
+</body>
+</html>
